@@ -90,6 +90,7 @@
       navToggle.addEventListener('click', function () {
         const open = navMenu.classList.toggle('is-open');
         navToggle.setAttribute('aria-expanded', open);
+        nav.classList.toggle('menu-open', open);
         document.body.style.overflow = open ? 'hidden' : '';
       });
 
@@ -97,6 +98,7 @@
         link.addEventListener('click', function () {
           navMenu.classList.remove('is-open');
           navToggle.setAttribute('aria-expanded', 'false');
+          nav.classList.remove('menu-open');
           document.body.style.overflow = '';
         });
       });
@@ -267,6 +269,34 @@
   }
 
   /**
+   * WhatsApp flotante: en mobile aparece al llegar a la sección "Sobre mí"
+   */
+  function initMobileWaFloat() {
+    const waFloat = document.querySelector('.wa-float');
+    const aboutSection = document.getElementById('sobre-mi');
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
+    if (!waFloat || !aboutSection) return;
+
+    function updateWaVisibility() {
+      if (!mobileQuery.matches) {
+        waFloat.classList.remove('is-visible-mobile');
+        waFloat.style.opacity = '';
+        waFloat.style.transform = '';
+        waFloat.style.pointerEvents = '';
+        return;
+      }
+
+      const triggerY = Math.max(aboutSection.offsetTop - 40, 0);
+      const isVisible = window.scrollY >= triggerY;
+      waFloat.classList.toggle('is-visible-mobile', isVisible);
+    }
+
+    window.addEventListener('scroll', updateWaVisibility, { passive: true });
+    window.addEventListener('resize', updateWaVisibility);
+    updateWaVisibility();
+  }
+
+  /**
    * Año en footer
    */
   function setFooterYear() {
@@ -280,6 +310,7 @@
     initGlightbox();
     initFaq();
     initReviewsCarousel();
+    initMobileWaFloat();
     setFooterYear();
   }
 
